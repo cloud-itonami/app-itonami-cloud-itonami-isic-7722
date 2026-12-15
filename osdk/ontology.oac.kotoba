@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-7722
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.videorentalops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-7722")
+  (:iri-base "https://itonami.cloud/ns/video-rental-ops#")
+
+  (class :video-rental-ops/RentalRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:video-rental-ops/DomainGovernedArtifact])
+    (:primary-key :video-rental-ops/entityId)
+    (:required [:video-rental-ops/entityId :video-rental-ops/rentalCode :video-rental-ops/mediaTitle :video-rental-ops/rentalDate :video-rental-ops/returnDate :video-rental-ops/rentalFee :video-rental-ops/isReturned])
+    (:invariant "Every operation must pass through the full pipeline; no operation may skip the advise or govern phases.")
+    (:meaning "Orchestrates the propose-advise-govern-decide-commit|hold|escalate lifecycle for all operations in the video rental domain."))
+
+  (class :video-rental-ops/InventoryItem
+    (:extends [:kotoba/Resource])
+    (:implements [:video-rental-ops/DomainGovernedArtifact])
+    (:primary-key :video-rental-ops/entityId)
+    (:required [:video-rental-ops/entityId :video-rental-ops/catalogCode :video-rental-ops/mediaTitle :video-rental-ops/contentRating :video-rental-ops/stockCount :video-rental-ops/isVerified :video-rental-ops/lastRestockedAt])
+    (:invariant "Any proposal referencing an unverified account or inventory record is permanently rejected regardless of other approvals.")
+    (:meaning "Enforces the permanent, un-overridable hard check that the target rental account or inventory record must exist and be registered/verified."))
+
+  (class :video-rental-ops/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:video-rental-ops/DomainGovernedArtifact])
+    (:primary-key :video-rental-ops/entityId)
+    (:required [:video-rental-ops/entityId :video-rental-ops/orderCode :video-rental-ops/supplierName :video-rental-ops/orderedQuantity :video-rental-ops/orderDate :video-rental-ops/expectedDeliveryDate :video-rental-ops/isFulfilled])
+    (:invariant "Any operation outside the allowlist is folded into the scope-exclusion check and permanently blocked.")
+    (:meaning "Defines the closed set of four permitted operation types: log-rental-record, schedule-restocking-operation, flag-customer-concern, coordinat"))
+
+  (class :video-rental-ops/RentalAccount
+    (:extends [:kotoba/Resource])
+    (:implements [:video-rental-ops/DomainGovernedArtifact])
+    (:primary-key :video-rental-ops/entityId)
+    (:required [:video-rental-ops/entityId :video-rental-ops/accountCode :video-rental-ops/patronName :video-rental-ops/isVerified :video-rental-ops/registeredAt :video-rental-ops/activeRentalCount])
+    (:invariant "This actor never finalizes content-rating overrides or damage-liability determinations; such attempts are unconditionally rejected.")
+    (:meaning "Permanently blocks any proposal whose content attempts to finalize a content-rating admission override or a damage-liability determination."))
+
+  (class :video-rental-ops/GovernorProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:video-rental-ops/DomainGovernedArtifact])
+    (:primary-key :video-rental-ops/entityId)
+    (:required [:video-rental-ops/entityId :video-rental-ops/proposalCode :video-rental-ops/operationType :video-rental-ops/submittedAt :video-rental-ops/governorDecision :video-rental-ops/isApproved :video-rental-ops/advisorNotes])
+    (:invariant "Operations are only available when their required phase has been reached; Phase 0 permits no write operations.")
+    (:meaning "Manages the phased rollout from Phase 0 (read-only) through Phase 3 (full coordination), gating operation availability by phase."))
+
+  (class :video-rental-ops/CustomerConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:video-rental-ops/DomainGovernedArtifact])
+    (:primary-key :video-rental-ops/entityId)
+    (:required [:video-rental-ops/entityId :video-rental-ops/concernCode :video-rental-ops/concernType :video-rental-ops/reportedAt :video-rental-ops/isResolved :video-rental-ops/severityLevel])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A flagged customer concern related to rental operations, such as damage liability or content access issues."))
+
+  (relation :video-rental-ops/accountHasRentalRecords
+    (:from :video-rental-ops/RentalAccount)
+    (:to :video-rental-ops/RentalRecord)
+    (:foreign-key :video-rental-ops/entityId))
+
+  (relation :video-rental-ops/inventoryItemHasSupplyOrders
+    (:from :video-rental-ops/InventoryItem)
+    (:to :video-rental-ops/SupplyOrder)
+    (:foreign-key :video-rental-ops/entityId))
+
+  (relation :video-rental-ops/governorProposalTargetsRecord
+    (:from :video-rental-ops/GovernorProposal)
+    (:to :video-rental-ops/RentalRecord)
+    (:foreign-key :video-rental-ops/entityId))
+
+  (relation :video-rental-ops/customerConcernLinkedToAccount
+    (:from :video-rental-ops/CustomerConcern)
+    (:to :video-rental-ops/RentalAccount)
+    (:foreign-key :video-rental-ops/entityId))
+
+  (relation :video-rental-ops/inventoryItemHasRentalRecords
+    (:from :video-rental-ops/InventoryItem)
+    (:to :video-rental-ops/RentalRecord)
+    (:foreign-key :video-rental-ops/entityId))
+
+  (action :video-rental-ops/log-rental-record
+    (:target :video-rental-ops/RentalRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new rental record for a video tape or disk, gated by governor approval and account verification."))
+
+  (action :video-rental-ops/schedule-restocking-operation
+    (:target :video-rental-ops/InventoryItem)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedules a restocking operation for an inventory item, updating stock count and last-restocked timestamp."))
+
+  (action :video-rental-ops/flag-customer-concern
+    (:target :video-rental-ops/CustomerConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a new customer concern for review, linking it to the relevant rental account."))
+
+  (action :video-rental-ops/coordinate-supply-order
+    (:target :video-rental-ops/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a supply order for restocking inventory, coordinated through the governor pipeline."))
+
+  (action :video-rental-ops/verify-rental-account
+    (:target :video-rental-ops/RentalAccount)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a rental account as verified in the store system, satisfying the governor's account-verified hard check."))
+
+  (action :video-rental-ops/escalate-governor-proposal
+    (:target :video-rental-ops/GovernorProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Escalates a governor proposal that has been held, routing it for manual review by store management."))
+
+)
