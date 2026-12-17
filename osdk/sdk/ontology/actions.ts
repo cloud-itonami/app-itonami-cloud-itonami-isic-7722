@@ -1,6 +1,3 @@
-export { coordinateSupplyOrder } from './actions/coordinateSupplyOrder.js';
-export { escalateGovernorProposal } from './actions/escalateGovernorProposal.js';
-export { flagCustomerConcern } from './actions/flagCustomerConcern.js';
-export { logRentalRecord } from './actions/logRentalRecord.js';
-export { scheduleRestockingOperation } from './actions/scheduleRestockingOperation.js';
-export { verifyRentalAccount } from './actions/verifyRentalAccount.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
