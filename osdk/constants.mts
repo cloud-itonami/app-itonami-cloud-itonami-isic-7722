@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isic-7722" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-772-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.videorentalops" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isic7722" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsic7722" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Video Rental Store Back-Office Operations" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for ISIC Rev.4 class 7722 video/disk rental store back-office coordination, covering rental records, inventory, supply orders, and governor-gated proposal workflows." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/video-rental-ops-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISIC-7722 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISIC-7722: cloud-itonami-isic-7722" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.SangyoKeizaiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isic7722ToRepositoryAnchor",
+    "fromObject": "Isic7722SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isic7722ToCanonicalParent",
+    "fromObject": "Isic7722SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 8 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isic-7722-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "RentalRecord": "entityId",
-  "InventoryItem": "entityId",
-  "SupplyOrder": "entityId",
-  "RentalAccount": "entityId",
-  "GovernorProposal": "entityId",
-  "CustomerConcern": "entityId"
+  "Isic7722SchemeEntry": "schemeEntryId",
+  "Isic7722ConceptNode": "conceptNodeId",
+  "Isic7722CrosswalkEdge": "crosswalkEdgeId",
+  "Isic7722Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "log-rental-record": {
-    "objectType": "RentalRecord",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isic7722SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "schedule-restocking-operation": {
-    "objectType": "InventoryItem",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isic7722ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "flag-customer-concern": {
-    "objectType": "CustomerConcern",
-    "primaryKey": "entityId"
-  },
-  "coordinate-supply-order": {
-    "objectType": "SupplyOrder",
-    "primaryKey": "entityId"
-  },
-  "verify-rental-account": {
-    "objectType": "RentalAccount",
-    "primaryKey": "entityId"
-  },
-  "escalate-governor-proposal": {
-    "objectType": "GovernorProposal",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isic7722CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
